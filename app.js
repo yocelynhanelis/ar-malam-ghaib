@@ -255,8 +255,8 @@ async function openAR() {
   });
 
   const { renderer, scene, camera } = mindar;
-  // Warm ceiling light (#ff9d55): directly above the scene, pointing straight down
-  const key = new THREE.DirectionalLight(0xff9d55, 1.8);
+  // Ceiling light (#faf3c9, pale cream-yellow): directly above the scene, pointing straight down
+  const key = new THREE.DirectionalLight(0xfaf3c9, 1.8);
   key.position.set(0, 1, 0.01);
   key.target.position.set(0, 0, 0);
   scene.add(key);
