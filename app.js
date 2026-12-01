@@ -263,6 +263,9 @@ async function openAR() {
   });
 
   const { renderer, scene, camera } = mindar;
+  // Narrow the field of view so tilting the phone doesn't squash the scene
+  camera.fov = 35;
+  camera.updateProjectionMatrix();
   // Ceiling light (#faf3c9, pale cream-yellow): directly above the scene, pointing straight down
   const key = new THREE.DirectionalLight(0xfaf3c9, 1.8);
   key.position.set(0, 1, 0.01);
@@ -331,8 +334,8 @@ function buildEffects() {
   const sceneHolder = new THREE.Group();
   // Match the Unity view: corner of the room faces the viewer (red wall to the left),
   // looking down into the room like the Unity 3/4 camera
-  sceneHolder.rotation.y = Math.PI * 1.5; // 225° + 45° = 270°
-  sceneHolder.rotation.x = 30 * Math.PI / 180; // +30° — positive tilts upward
+  sceneHolder.rotation.y = 55 * Math.PI / 180; // 55°
+  sceneHolder.rotation.x = 20 * Math.PI / 180; // +20° — positive tilts upward
   root.add(sceneHolder);
   let sceneMixer = null;
   new GLTFLoader().load('assets/scene.glb', (gltf) => {
