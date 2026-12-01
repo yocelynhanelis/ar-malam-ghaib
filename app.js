@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { MindARThree } from 'mindar-image-three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* =========================================================
    Malam Ghaib — scan the card's text, then show AR on it.
@@ -8,8 +9,7 @@ import { MindARThree } from 'mindar-image-three';
            which tracks the card image and draws on top of it.
    ========================================================= */
 
-const CARD_TARGET = 'assets/card.mind';   // compiled from frea/drawing.jpg
-const OVERLAY_IMG = 'assets/cutout.png';  // resized cutout1.png
+const CARD_TARGET = 'assets/card.mind';   // compiled from the card image
 const CARD_ASPECT = 626 / 1000;            // card height / width
 const KEYWORDS = ['MALAM', 'GHAIB'];
 const SKIP_AFTER_MS = 9000;
@@ -312,24 +312,27 @@ function buildEffects() {
   );
   root.add(edge);
 
-  // The title rising out of the card
-  const title = new THREE.Group();
-  root.add(title);
-  const titleMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-  const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false });
-  const titleW = 1.1;
-  let titleH = titleW * (319 / 2048);
-  const titleMesh = new THREE.Mesh(new THREE.PlaneGeometry(titleW, titleH), titleMat);
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(titleW, titleH), shadowMat);
-  title.add(titleMesh);
-  root.add(shadow);
-  new THREE.TextureLoader().load(OVERLAY_IMG, (tex) => {
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
-    titleMat.map = tex;
-    shadowMat.map = tex;
-    titleMat.needsUpdate = shadowMat.needsUpdate = true;
-  });
+  // The Unity scene (AR build) rising out of the card
+  const sceneHolder = new THREE.Group();
+  root.add(sceneHolder);
+  let sceneMixer = null;
+  new GLTFLoader().load('assets/scene.glb', (gltf) => {
+    const model = gltf.scene;
+    // Fit the scene to the card: scale so its largest dimension = 1.2 card-widths
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    const maxDim = Math.max(size.x, size.y, size.z) || 1;
+    model.scale.setScalar(1.2 / maxDim);
+    // Re-center on the origin after scaling
+    const box2 = new THREE.Box3().setFromObject(model);
+    const center = box2.getCenter(new THREE.Vector3());
+    model.position.sub(center);
+    sceneHolder.add(model);
+    if (gltf.animations.length > 0) {
+      sceneMixer = new THREE.AnimationMixer(model);
+      gltf.animations.forEach((clip) => sceneMixer.clipAction(clip).play());
+    }
+  }, undefined, (err) => console.error('scene.glb failed to load', err));
 
   // Embers drifting up off the card
   const EMBERS = 90;
@@ -380,17 +383,11 @@ function buildEffects() {
       glow.material.opacity = appear * (0.55 + 0.2 * Math.sin(t * 1.7));
       glow.scale.setScalar(1 + 0.04 * Math.sin(t * 1.3));
 
-      // Title lifts off the card, then hovers above its top edge, leaning toward the viewer.
+      // Scene scales in, then hovers above the card
       const bob = Math.sin(t * 1.6) * 0.015;
-      title.position.set(0, THREE.MathUtils.lerp(0, H / 2 + 0.16, rise) + bob * rise, THREE.MathUtils.lerp(0.01, 0.12, rise));
-      title.rotation.x = THREE.MathUtils.lerp(0, 0.35, rise) + Math.sin(t * 0.9) * 0.03;
-      title.scale.setScalar(THREE.MathUtils.lerp(0.75, 1, rise));
-      titleMat.opacity = ease((k - 0.2) / 0.8);
-
-      // Its shadow stays on the card
-      shadow.position.set(0.02, THREE.MathUtils.lerp(0, H / 2 - 0.05, rise), 0.006);
-      shadow.scale.set(1, 0.6, 1);
-      shadowMat.opacity = 0.45 * rise;
+      sceneHolder.position.set(0, THREE.MathUtils.lerp(0, H / 2 + 0.2, rise) + bob * rise, THREE.MathUtils.lerp(0.01, 0.15, rise));
+      sceneHolder.scale.setScalar(Math.max(0.001, ease((k - 0.2) / 0.8)));
+      if (sceneMixer) sceneMixer.update(dt);
 
       emberMat.opacity = appear * 0.9;
       for (let i = 0; i < EMBERS; i++) {
