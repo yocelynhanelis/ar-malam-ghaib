@@ -43,7 +43,7 @@ for (const y of [0, 45, 90, 135, 180, 225, 270, 315]) {
   renderer.setSize(W * 2, H * 2, false);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x111111);
-  const camera = new THREE.PerspectiveCamera(35, W / H, 0.01, 100);
+  const camera = new THREE.PerspectiveCamera(60, W / H, 0.01, 100);
   const key = new THREE.DirectionalLight(0xfaf3c9, 1.8);
   key.position.set(0, 1, 0.01);
   key.target.position.set(0, 0, 0);
@@ -54,8 +54,8 @@ for (const y of [0, 45, 90, 135, 180, 225, 270, 315]) {
   holder.rotation.x = 30 * Math.PI / 180;
   holder.position.set(0, 626 / 1000 / 2 + 0.2, 0.15);
   scene.add(holder);
-  camera.position.set(0, 0.45, 0.85);
-  camera.lookAt(0, 0.35, 0.1);
+  camera.position.set(0, 0.6, 1.5);
+  camera.lookAt(0, 0.3, 0.1);
   views.push({ renderer, scene, camera, holder });
 }
 
