@@ -8,8 +8,8 @@ import { MindARThree } from 'mindar-image-three';
            which tracks the card image and draws on top of it.
    ========================================================= */
 
-const CARD_TARGET = '/assets/card.mind';   // compiled from frea/drawing.jpg
-const OVERLAY_IMG = '/assets/cutout.png';  // resized cutout1.png
+const CARD_TARGET = 'assets/card.mind';   // compiled from frea/drawing.jpg
+const OVERLAY_IMG = 'assets/cutout.png';  // resized cutout1.png
 const CARD_ASPECT = 626 / 1000;            // card height / width
 const KEYWORDS = ['MALAM', 'GHAIB'];
 const SKIP_AFTER_MS = 9000;
@@ -33,7 +33,7 @@ $('skipBtn').addEventListener('click', () => goToAR());
 document.querySelectorAll('[data-action="home"]').forEach((el) =>
   el.addEventListener('click', () => {
     // A clean reload is the most reliable way to release the camera on every browser.
-    location.href = '/';
+    location.href = location.pathname;
   })
 );
 
