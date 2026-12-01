@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+body{margin:0;background:#000;overflow:hidden}
+#grid{position:fixed;inset:0;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr)}
+.cell{position:relative}
+.cell canvas{width:100%;height:100%;display:block}
+.tag{position:absolute;top:6px;left:6px;color:#fff;font:16px monospace;background:rgba(0,0,0,.7);padding:2px 8px;border-radius:4px}
+#label{position:fixed;top:6px;left:50%;transform:translateX(-50%);color:#fff;font:14px monospace;background:rgba(0,0,0,.8);padding:4px 10px;border-radius:4px;z-index:10}
+</style>
+</head>
+<body>
+<div id="label">loading…</div>
+<div id="grid"></div>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const label = document.getElementById('label');
+const grid = document.getElementById('grid');
+const W = window.innerWidth / 2, H = window.innerHeight / 2;
+
+const views = [];
+for (const y of [105, 120, 135, 200]) {
+  const cell = document.createElement('div');
+  cell.className = 'cell';
+  const canvas = document.createElement('canvas');
+  const tag = document.createElement('div');
+  tag.className = 'tag';
+  tag.textContent = 'Y ' + y + '°';
+  cell.appendChild(canvas);
+  cell.appendChild(tag);
+  grid.appendChild(cell);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setSize(W * 2, H * 2, false);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x111111);
+  const camera = new THREE.PerspectiveCamera(35, W / H, 0.01, 100);
+  const key = new THREE.DirectionalLight(0xfaf3c9, 1.8);
+  key.position.set(0, 1, 0.01);
+  key.target.position.set(0, 0, 0);
+  scene.add(key); scene.add(key.target);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+  const holder = new THREE.Group();
+  holder.rotation.y = y * Math.PI / 180;
+  holder.rotation.x = 30 * Math.PI / 180;
+  holder.position.set(0, 626 / 1000 / 2 + 0.2, 0.15);
+  scene.add(holder);
+  camera.position.set(0, 0.45, 0.85);
+  camera.lookAt(0, 0.35, 0.1);
+  views.push({ renderer, scene, camera, holder });
+}
+
+new GLTFLoader().load('assets/scene.glb', (gltf) => {
+  const model = gltf.scene;
+  const box = new THREE.Box3().setFromObject(model);
+  const size = box.getSize(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z) || 1;
+  model.scale.setScalar(1.2 / maxDim);
+  const box2 = new THREE.Box3().setFromObject(model);
+  const center = box2.getCenter(new THREE.Vector3());
+  model.position.sub(center);
+  model.traverse((obj) => {
+    if (obj.isMesh && obj.material && obj.material.map) {
+      obj.material.emissiveMap = obj.material.map;
+      obj.material.emissive = new THREE.Color(0.7, 0.7, 0.7);
+    }
+  });
+  views.forEach((v) => v.holder.add(model.clone()));
+  label.textContent = 'X +30° — AR camera — Y: 105 120 (top) / 135 200 (bottom)';
+});
+
+views[0].renderer.setAnimationLoop(() => views.forEach((v) => v.renderer.render(v.scene, v.camera)));
+</script>
+</body>
+</html>
