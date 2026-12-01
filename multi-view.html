@@ -78,8 +78,7 @@ new GLTFLoader().load('assets/scene.glb', (gltf) => {
   label.textContent = 'X +30° — Y: 0 45 90 135 (top) / 180 225 270 315 (bottom)';
 });
 
-renderer0 = views[0].renderer;
-renderer0.setAnimationLoop(() => views.forEach((v) => v.renderer.render(v.scene, v.camera)));
+views[0].renderer.setAnimationLoop(() => views.forEach((v) => v.renderer.render(v.scene, v.camera)));
 </script>
 </body>
 </html>
