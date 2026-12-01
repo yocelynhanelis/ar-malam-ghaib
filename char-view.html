@@ -80,7 +80,7 @@ new GLTFLoader().load('assets/scene.glb', (gltf) => {
     v.holder.add(clone);
     clone.updateMatrixWorld(true);
     let c = null;
-    clone.traverse((o) => { if (o.name === 'human 3' || o.name === 'human.002') c = o; });
+    clone.traverse((o) => { if (o.name === 'human_3' || o.name === 'human002') c = o; });
     if (c) {
       found = true;
       const p = new THREE.Vector3();
