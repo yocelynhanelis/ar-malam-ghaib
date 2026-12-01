@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=37bdc0c8-d483-43ed-a2fc-7683a4ee074a
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070102">
+  <title>Malam Ghaib — Scan the card</title>
+  <meta name="description" content="Scan the Malam Ghaib card to reveal what hides on it.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Space+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+  <!-- 1. Intro -->
+  <section id="intro" class="screen active" aria-labelledby="title">
+    <div class="vignette"></div>
+    <div class="intro-inner">
+      <p class="eyebrow">An augmented card</p>
+      <h1 id="title" class="title"><span>Malam</span><span class="blood">Ghaib</span></h1>
+
+      <button id="startBtn" class="btn" type="button">
+        <span class="btn-dot"></span> Scan the card
+      </button>
+      <p class="fineprint">Camera access is needed. Nothing is recorded or uploaded.</p>
+    </div>
+  </section>
+
+  <!-- 2. Text scanner -->
+  <section id="scan" class="screen" aria-live="polite">
+    <video id="scanVideo" autoplay muted playsinline></video>
+    <div class="scan-shade"></div>
+    <div id="frame" class="frame">
+      <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+      <div class="sweep"></div>
+    </div>
+    <div class="scan-top">
+      <button class="icon-btn" data-action="home" type="button" aria-label="Back">&#x2190;</button>
+      <span class="scan-label">Reading card</span>
+      <span class="icon-btn ghost"></span>
+    </div>
+    <div class="scan-bottom">
+      <p id="scanStatus" class="status">Waking the reader…</p>
+      <p id="scanRead" class="readout" aria-hidden="true">&nbsp;</p>
+      <button id="skipBtn" class="link-btn hidden" type="button">Can't read it? Open the AR anyway</button>
+    </div>
+  </section>
+
+  <!-- 3. Recognised flash -->
+  <section id="found" class="screen" aria-live="assertive">
+    <div class="found-inner">
+      <p class="eyebrow">Card recognised</p>
+      <h2 class="title small"><span>Malam</span><span class="blood">Ghaib</span></h2>
+      <p class="status">Opening…</p>
+    </div>
+  </section>
+
+  <!-- 4. AR -->
+  <section id="ar" class="screen">
+    <div id="arContainer"></div>
+    <div class="ar-top">
+      <button class="icon-btn" data-action="home" type="button" aria-label="Close">&#x2715;</button>
+      <span class="scan-label">Malam Ghaib</span>
+      <span class="icon-btn ghost"></span>
+    </div>
+    <div id="arHint" class="ar-hint">
+      <div class="hint-card"><img src="/assets/card.jpg" alt=""></div>
+      <p id="arStatus" class="status">Starting camera…</p>
+    </div>
+  </section>
+
+  <!-- Error -->
+  <section id="error" class="screen">
+    <div class="intro-inner">
+      <p class="eyebrow">Something went wrong</p>
+      <p id="errorMsg" class="lede"></p>
+      <button class="btn" data-action="home" type="button">Try again</button>
+    </div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" defer></script>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+      "mindar-image-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
+    }
+  }
+  </script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
+<script async src="/.netlify/scripts/ar" data-netlify-deploy-id="6b0ea32e1a6bf659622eb158" data-netlify-site-id="37bdc0c8-d483-43ed-a2fc-7683a4ee074a" data-agent-runner-id="6b0ea01f7b20f4ddbcfad97a"></script>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="37bdc0c8-d483-43ed-a2fc-7683a4ee074a" data-app-host="app.netlify.com" data-account-tier="free"></script>
