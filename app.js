@@ -321,9 +321,10 @@ function buildEffects() {
 
   // The Unity scene (AR build) rising out of the card
   const sceneHolder = new THREE.Group();
-  // Match the Unity view: 3/4 angle into the room, slight downward tilt
-  sceneHolder.rotation.y = 0;
-  sceneHolder.rotation.x = -0.22;
+  // Match the Unity view: corner of the room faces the viewer (red wall to the left),
+  // looking down into the room like the Unity 3/4 camera
+  sceneHolder.rotation.y = Math.PI / 2;
+  sceneHolder.rotation.x = -0.45;
   root.add(sceneHolder);
   let sceneMixer = null;
   new GLTFLoader().load('assets/scene.glb', (gltf) => {
