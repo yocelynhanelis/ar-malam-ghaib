@@ -90,7 +90,16 @@ new GLTFLoader().load('assets/scene.glb', (gltf) => {
       v.camera.lookAt(p.x, p.y + 0.35, p.z);
     }
   });
-  label.textContent = (found ? 'CHAR FOUND' : 'NOT FOUND — names: ' + names.slice(0, 40).join(', '));
+  let posInfo = '';
+  if (found) {
+    const p = views[0].holder.children[0];
+    const wp = new THREE.Vector3();
+    let c0 = null;
+    p.traverse((o) => { if (o.name === 'human_3' || o.name === 'human002') c0 = o; });
+    c0.getWorldPosition(wp);
+    posInfo = ' — char0: ' + wp.x.toFixed(2) + ',' + wp.y.toFixed(2) + ',' + wp.z.toFixed(2);
+  }
+  label.textContent = (found ? 'CHAR FOUND' : 'NOT FOUND') + posInfo;
 });
 
 views[0].renderer.setAnimationLoop(() => views.forEach((v) => v.renderer.render(v.scene, v.camera)));
