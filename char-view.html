@@ -72,13 +72,17 @@ new GLTFLoader().load('assets/scene.glb', (gltf) => {
       obj.material.emissive = new THREE.Color(0.7, 0.7, 0.7);
     }
   });
+  let found = false;
+  const names = [];
+  model.traverse((o) => { if (o.name) names.push(o.name); });
   views.forEach((v) => {
     const clone = model.clone();
     v.holder.add(clone);
     clone.updateMatrixWorld(true);
     let c = null;
-    clone.traverse((o) => { if (o.name === 'human 3') c = o; });
+    clone.traverse((o) => { if (o.name === 'human 3' || o.name === 'human.002') c = o; });
     if (c) {
+      found = true;
       const p = new THREE.Vector3();
       c.getWorldPosition(p);
       // camera stands in front of the character (world +Z side), at head height
@@ -86,7 +90,7 @@ new GLTFLoader().load('assets/scene.glb', (gltf) => {
       v.camera.lookAt(p.x, p.y + 0.35, p.z);
     }
   });
-  label.textContent = 'X +30° — camera follows human 3 — Y: 0 45 90 135 (top) / 180 225 270 315 (bottom)';
+  label.textContent = (found ? 'CHAR FOUND' : 'NOT FOUND — names: ' + names.slice(0, 40).join(', '));
 });
 
 views[0].renderer.setAnimationLoop(() => views.forEach((v) => v.renderer.render(v.scene, v.camera)));
