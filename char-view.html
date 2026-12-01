@@ -99,9 +99,13 @@ new GLTFLoader().load('assets/scene.glb', (gltf) => {
     p.traverse((o) => { if (o.name === 'human_3' || o.name === 'human002') c0 = o; });
     c0.getWorldPosition(wp);
     c0.getWorldQuaternion(wq);
-    const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(wq);
+    const fx = new THREE.Vector3(1, 0, 0).applyQuaternion(wq);
+    const fy = new THREE.Vector3(0, 1, 0).applyQuaternion(wq);
+    const fz = new THREE.Vector3(0, 0, 1).applyQuaternion(wq);
     posInfo = ' — char0: ' + wp.x.toFixed(2) + ',' + wp.y.toFixed(2) + ',' + wp.z.toFixed(2)
-      + ' — local+Z in world: ' + fwd.x.toFixed(2) + ',' + fwd.y.toFixed(2) + ',' + fwd.z.toFixed(2);
+      + ' — +X: ' + fx.x.toFixed(2) + ',' + fx.y.toFixed(2) + ',' + fx.z.toFixed(2)
+      + ' — +Y: ' + fy.x.toFixed(2) + ',' + fy.y.toFixed(2) + ',' + fy.z.toFixed(2)
+      + ' — +Z: ' + fz.x.toFixed(2) + ',' + fz.y.toFixed(2) + ',' + fz.z.toFixed(2);
   }
   label.textContent = (found ? 'CHAR FOUND' : 'NOT FOUND') + posInfo;
 });
