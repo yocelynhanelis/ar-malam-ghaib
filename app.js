@@ -332,7 +332,7 @@ function buildEffects() {
   // Match the Unity view: corner of the room faces the viewer (red wall to the left),
   // looking down into the room like the Unity 3/4 camera
   sceneHolder.rotation.y = Math.PI * 1.25; // 180° + 45°
-  sceneHolder.rotation.x = Math.PI / 4; // +45°
+  sceneHolder.rotation.x = 20 * Math.PI / 180; // +20°
   root.add(sceneHolder);
   let sceneMixer = null;
   new GLTFLoader().load('assets/scene.glb', (gltf) => {
