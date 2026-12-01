@@ -334,7 +334,7 @@ function buildEffects() {
   const sceneHolder = new THREE.Group();
   // Match the Unity view: corner of the room faces the viewer (red wall to the left),
   // looking down into the room like the Unity 3/4 camera
-  sceneHolder.rotation.y = 40 * Math.PI / 180; // 40°
+  sceneHolder.rotation.y = 30 * Math.PI / 180; // 30°
   sceneHolder.rotation.x = 20 * Math.PI / 180; // +20° — positive tilts upward
   root.add(sceneHolder);
   let sceneMixer = null;
