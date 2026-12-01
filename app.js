@@ -31,10 +31,7 @@ $('startBtn').addEventListener('click', () => {
 });
 $('skipBtn').addEventListener('click', () => goToAR());
 document.querySelectorAll('[data-action="home"]').forEach((el) =>
-  el.addEventListener('click', () => {
-    // A clean reload is the most reliable way to release the camera on every browser.
-    location.href = location.pathname;
-  })
+  el.addEventListener('click', () => closeAR())
 );
 
 function fail(message) {
@@ -240,6 +237,17 @@ function goToAR() {
 
 /* ---------------- Step 2: AR on top of the card ---------------- */
 
+// X / home button: release the camera and go back to the menu without reloading.
+async function closeAR() {
+  stopScan();
+  if (mindar) {
+    try { await mindar.stop(); } catch (e) {}
+    mindar = null; // reset the guard so openAR() can run again
+  }
+  $('arContainer').querySelectorAll('canvas, video').forEach((el) => el.remove());
+  show('intro');
+}
+
 async function openAR() {
   show('ar');
   if (mindar) return;
@@ -324,7 +332,7 @@ function buildEffects() {
   // Match the Unity view: corner of the room faces the viewer (red wall to the left),
   // looking down into the room like the Unity 3/4 camera
   sceneHolder.rotation.y = Math.PI * 1.25; // 180° + 45°
-  sceneHolder.rotation.x = -Math.PI / 3; // 60° down — more top view
+  sceneHolder.rotation.x = Math.PI / 3; // +60° — positive tilts it the way you wanted
   root.add(sceneHolder);
   let sceneMixer = null;
   new GLTFLoader().load('assets/scene.glb', (gltf) => {
