@@ -93,19 +93,19 @@ new GLTFLoader().load('assets/scene.glb', (gltf) => {
   let posInfo = '';
   if (found) {
     const p = views[0].holder.children[0];
-    const wp = new THREE.Vector3();
-    const wq = new THREE.Quaternion();
-    let c0 = null;
-    p.traverse((o) => { if (o.name === 'human_3' || o.name === 'human002') c0 = o; });
-    c0.getWorldPosition(wp);
-    c0.getWorldQuaternion(wq);
-    const fx = new THREE.Vector3(1, 0, 0).applyQuaternion(wq);
-    const fy = new THREE.Vector3(0, 1, 0).applyQuaternion(wq);
-    const fz = new THREE.Vector3(0, 0, 1).applyQuaternion(wq);
-    posInfo = ' — char0: ' + wp.x.toFixed(2) + ',' + wp.y.toFixed(2) + ',' + wp.z.toFixed(2)
-      + ' — +X: ' + fx.x.toFixed(2) + ',' + fx.y.toFixed(2) + ',' + fx.z.toFixed(2)
-      + ' — +Y: ' + fy.x.toFixed(2) + ',' + fy.y.toFixed(2) + ',' + fy.z.toFixed(2)
-      + ' — +Z: ' + fz.x.toFixed(2) + ',' + fz.y.toFixed(2) + ',' + fz.z.toFixed(2);
+    p.updateMatrixWorld(true);
+    let m0 = null;
+    p.traverse((o) => { if (o.name === 'human002' && o.isMesh) m0 = o; });
+    if (!m0) p.traverse((o) => { if (o.name === 'human002') m0 = o; });
+    if (m0) {
+      const bb = new THREE.Box3().setFromObject(m0);
+      const c = bb.getCenter(new THREE.Vector3());
+      const s = bb.getSize(new THREE.Vector3());
+      posInfo = ' — mesh002 center: ' + c.x.toFixed(2) + ',' + c.y.toFixed(2) + ',' + c.z.toFixed(2)
+        + ' size: ' + s.x.toFixed(2) + ',' + s.y.toFixed(2) + ',' + s.z.toFixed(2);
+    } else {
+      posInfo = ' — mesh002 NOT FOUND';
+    }
   }
   label.textContent = (found ? 'CHAR FOUND' : 'NOT FOUND') + posInfo;
 });
