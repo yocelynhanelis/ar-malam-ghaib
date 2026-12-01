@@ -100,12 +100,12 @@ new GLTFLoader().load('assets/scene.glb', (gltf) => {
         const bb = new THREE.Box3().setFromObject(o);
         const s = bb.getSize(new THREE.Vector3());
         const c = bb.getCenter(new THREE.Vector3());
-        meshes.push({ name: o.name, h: s.y, w: s.x, d: s.z, cx: c.x, cy: c.y, cz: c.z });
+        meshes.push({ name: o.name, h: s.y, w: s.x, d: s.z, cx: c.x, cy: c.y, cz: c.z, skin: !!o.isSkinnedMesh });
       }
     });
     meshes.sort((a, b) => b.h - a.h);
-    const top = meshes.slice(0, 5).map(m => `${m.name} [${m.w.toFixed(2)},${m.h.toFixed(2)},${m.d.toFixed(2)}] @(${m.cx.toFixed(2)},${m.cy.toFixed(2)},${m.cz.toFixed(2)})`).join(' | ');
-    posInfo = ' — top meshes by height: ' + top;
+    const top = meshes.filter(m => m.h > 0.25).slice(0, 8).map(m => `${m.name}${m.skin ? '*' : ''} [${m.w.toFixed(2)},${m.h.toFixed(2)},${m.d.toFixed(2)}] @(${m.cx.toFixed(2)},${m.cy.toFixed(2)},${m.cz.toFixed(2)})`).join(' | ');
+    posInfo = ' — tall meshes (*=skinned): ' + top;
   }
   label.textContent = (found ? 'CHAR FOUND' : 'NOT FOUND') + posInfo;
 });
