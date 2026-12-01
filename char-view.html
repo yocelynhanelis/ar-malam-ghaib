@@ -94,18 +94,18 @@ new GLTFLoader().load('assets/scene.glb', (gltf) => {
   if (found) {
     const p = views[0].holder.children[0];
     p.updateMatrixWorld(true);
-    let m0 = null;
-    p.traverse((o) => { if (o.name === 'human002' && o.isMesh) m0 = o; });
-    if (!m0) p.traverse((o) => { if (o.name === 'human002') m0 = o; });
-    if (m0) {
-      const bb = new THREE.Box3().setFromObject(m0);
-      const c = bb.getCenter(new THREE.Vector3());
-      const s = bb.getSize(new THREE.Vector3());
-      posInfo = ' — mesh002 center: ' + c.x.toFixed(2) + ',' + c.y.toFixed(2) + ',' + c.z.toFixed(2)
-        + ' size: ' + s.x.toFixed(2) + ',' + s.y.toFixed(2) + ',' + s.z.toFixed(2);
-    } else {
-      posInfo = ' — mesh002 NOT FOUND';
-    }
+    const meshes = [];
+    p.traverse((o) => {
+      if (o.isMesh) {
+        const bb = new THREE.Box3().setFromObject(o);
+        const s = bb.getSize(new THREE.Vector3());
+        const c = bb.getCenter(new THREE.Vector3());
+        meshes.push({ name: o.name, h: s.y, w: s.x, d: s.z, cx: c.x, cy: c.y, cz: c.z });
+      }
+    });
+    meshes.sort((a, b) => b.h - a.h);
+    const top = meshes.slice(0, 5).map(m => `${m.name} [${m.w.toFixed(2)},${m.h.toFixed(2)},${m.d.toFixed(2)}] @(${m.cx.toFixed(2)},${m.cy.toFixed(2)},${m.cz.toFixed(2)})`).join(' | ');
+    posInfo = ' — top meshes by height: ' + top;
   }
   label.textContent = (found ? 'CHAR FOUND' : 'NOT FOUND') + posInfo;
 });
