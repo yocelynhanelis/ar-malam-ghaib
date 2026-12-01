@@ -255,11 +255,13 @@ async function openAR() {
   });
 
   const { renderer, scene, camera } = mindar;
-  // The AR scene has no real lighting — add strong lights for the imported scene
-  const key = new THREE.DirectionalLight(0xffffff, 1.8);
-  key.position.set(0.5, 1, 0.5);
+  // Warm ceiling light (#ff9d55): directly above the scene, pointing straight down
+  const key = new THREE.DirectionalLight(0xff9d55, 1.8);
+  key.position.set(0, 1, 0.01);
+  key.target.position.set(0, 0, 0);
   scene.add(key);
-  scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+  scene.add(key.target);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.5));
   const anchor = mindar.addAnchor(0);
   const fx = buildEffects();
   anchor.group.add(fx.root);
@@ -319,6 +321,7 @@ function buildEffects() {
 
   // The Unity scene (AR build) rising out of the card
   const sceneHolder = new THREE.Group();
+  sceneHolder.rotation.y = -Math.PI / 2; // -90 degrees on Y, as requested
   root.add(sceneHolder);
   let sceneMixer = null;
   new GLTFLoader().load('assets/scene.glb', (gltf) => {
