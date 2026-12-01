@@ -255,6 +255,11 @@ async function openAR() {
   });
 
   const { renderer, scene, camera } = mindar;
+  // The AR scene has no real lighting — add strong lights for the imported scene
+  const key = new THREE.DirectionalLight(0xffffff, 1.8);
+  key.position.set(0.5, 1, 0.5);
+  scene.add(key);
+  scene.add(new THREE.AmbientLight(0xffffff, 1.2));
   const anchor = mindar.addAnchor(0);
   const fx = buildEffects();
   anchor.group.add(fx.root);
@@ -327,6 +332,14 @@ function buildEffects() {
     const box2 = new THREE.Box3().setFromObject(model);
     const center = box2.getCenter(new THREE.Vector3());
     model.position.sub(center);
+    // Unity's baked lighting doesn't export — self-illuminate every textured
+    // material so the scene is visible no matter the lighting
+    model.traverse((obj) => {
+      if (obj.isMesh && obj.material && obj.material.map) {
+        obj.material.emissiveMap = obj.material.map;
+        obj.material.emissive = new THREE.Color(0.7, 0.7, 0.7);
+      }
+    });
     sceneHolder.add(model);
     if (gltf.animations.length > 0) {
       sceneMixer = new THREE.AnimationMixer(model);
