@@ -415,7 +415,7 @@ function buildEffects() {
 
       // Scene scales in, then hovers above the card
       const bob = Math.sin(t * 1.6) * 0.015;
-      sceneHolder.position.set(0, THREE.MathUtils.lerp(0, H / 2 + 0.2, rise) + bob * rise, THREE.MathUtils.lerp(0.01, 0.15, rise));
+      sceneHolder.position.set(0, THREE.MathUtils.lerp(0, H / 2 + 0.2, rise) + bob * rise, THREE.MathUtils.lerp(0.01, 0.0, rise));
       sceneHolder.scale.setScalar(Math.max(0.001, ease((k - 0.2) / 0.8)));
       if (sceneMixer) sceneMixer.update(dt);
 
