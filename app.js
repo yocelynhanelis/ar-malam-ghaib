@@ -335,7 +335,7 @@ function buildEffects() {
   // Match the Unity view: corner of the room faces the viewer (red wall to the left),
   // looking down into the room like the Unity 3/4 camera
   sceneHolder.rotation.y = 135 * Math.PI / 180; // 180° flip: show the inside of the building (was showing the outside)
-  sceneHolder.rotation.x = 0; // baked tilt already gives the 3/4 looking-down view
+  sceneHolder.rotation.x = 15 * Math.PI / 180; // +15°: a bit more top-down view
   root.add(sceneHolder);
   let sceneMixer = null;
   new GLTFLoader().load('assets/scene.glb', (gltf) => {
