@@ -345,10 +345,7 @@ function buildEffects() {
     const size = box.getSize(new THREE.Vector3());
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
     model.scale.setScalar(1.2 / maxDim);
-    // Re-center on the origin after scaling
-    const box2 = new THREE.Box3().setFromObject(model);
-    const center = box2.getCenter(new THREE.Vector3());
-    model.position.sub(center);
+    // Keep the file's natural position (no re-centering) — the building sits where the export placed it
     // Unity's baked lighting doesn't export — self-illuminate every textured
     // material so the scene is visible no matter the lighting
     model.traverse((obj) => {
