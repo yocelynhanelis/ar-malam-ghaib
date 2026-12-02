@@ -334,8 +334,8 @@ function buildEffects() {
   const sceneHolder = new THREE.Group();
   // Match the Unity view: corner of the room faces the viewer (red wall to the left),
   // looking down into the room like the Unity 3/4 camera
-  sceneHolder.rotation.y = 0; // baseline: neutral (re-tuning for the new export's base angle)
-  sceneHolder.rotation.x = 0; // baseline: neutral
+  sceneHolder.rotation.y = 315 * Math.PI / 180; // 3/4 face: straight-on at Y=0, turn -45 (matches yesterday's turn direction)
+  sceneHolder.rotation.x = 0; // baked tilt already gives the 3/4 looking-down view
   root.add(sceneHolder);
   let sceneMixer = null;
   new GLTFLoader().load('assets/scene.glb', (gltf) => {
