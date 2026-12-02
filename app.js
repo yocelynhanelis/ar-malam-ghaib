@@ -334,8 +334,8 @@ function buildEffects() {
   const sceneHolder = new THREE.Group();
   // Match the Unity view: corner of the room faces the viewer (red wall to the left),
   // looking down into the room like the Unity 3/4 camera
-  sceneHolder.rotation.y = 300 * Math.PI / 180; // 3/4 view: face visible (new export base-angle compensated)
-  sceneHolder.rotation.x = 25 * Math.PI / 180; // +25°
+  sceneHolder.rotation.y = 0; // baseline: neutral (re-tuning for the new export's base angle)
+  sceneHolder.rotation.x = 0; // baseline: neutral
   root.add(sceneHolder);
   let sceneMixer = null;
   new GLTFLoader().load('assets/scene.glb', (gltf) => {
